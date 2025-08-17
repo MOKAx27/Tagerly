@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>متجري</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      direction: rtl;
+      background: #f9f9f9;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+    }
+    form {
+      background: #fff;
+      padding: 15px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    form input, form textarea, form button {
+      display: block;
+      width: 100%;
+      margin: 8px 0;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+    }
+    form button {
+      background: #28a745;
+      color: #fff;
+      border: none;
+      cursor: pointer;
+    }
+    .search-box {
+      margin: 15px 0;
+      text-align: center;
+    }
+    .search-box input {
+      width: 80%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+    }
+    .product {
+      background: #fff;
+      padding: 15px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    .product img, .product video {
+      max-width: 100%;
+      margin-top: 10px;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+  <h1>📦 إدارة منتجاتي</h1>
+  
+  <form id="productForm">
+    <input type="text" id="name" placeholder="اسم المنتج" required>
+    <input type="number" id="price" placeholder="سعر المنتج" required>
+    <textarea id="description" placeholder="وصف المنتج"></textarea>
+    <input type="text" id="location" placeholder="مكان تخزين المنتج">
+    <label>صورة المنتج:</label>
+    <input type="file" id="image" accept="image/*">
+    <label>فيديو للمنتج أو مكانه:</label>
+    <input type="file" id="video" accept="video/*">
+    <button type="submit">➕ إضافة المنتج</button>
+  </form>
+
+  <div class="search-box">
+    <input type="text" id="search" placeholder="ابحث عن منتج بالاسم...">
+  </div>
+
+  <div id="productList"></div>
+
+  <script>
+    const form = document.getElementById('productForm');
+    const productList = document.getElementById('productList');
+    const searchInput = document.getElementById('search');
+    let products = [];
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      const name = document.getElementById('name').value;
+      const price = document.getElementById('price').value;
+      const description = document.getElementById('description').value;
+      const location = document.getElementById('location').value;
+      const imageFile = document.getElementById('image').files[0];
+      const videoFile = document.getElementById('video').files[0];
+
+      let imageURL = imageFile ? URL.createObjectURL(imageFile) : null;
+      let videoURL = videoFile ? URL.createObjectURL(videoFile) : null;
+
+      const product = { name, price, description, location, imageURL, videoURL };
+      products.push(product);
+
+      displayProducts(products);
+      form.reset();
+    });
+
+    searchInput.addEventListener('input', () => {
+      const keyword = searchInput.value.toLowerCase();
+      const filtered = products.filter(p => p.name.toLowerCase().includes(keyword));
+      displayProducts(filtered);
+    });
+
+    function displayProducts(list) {
+      productList.innerHTML = '';
+      list.forEach((p) => {
+        const div = document.createElement('div');
+        div.className = 'product';
+        div.innerHTML = `
+          <h2>${p.name}</h2>
+          <p>💰 السعر: ${p.price} جنيه</p>
+          <p>📍 المكان: ${p.location}</p>
+          <p>📝 الوصف: ${p.description}</p>
+          ${p.imageURL ? `<img src="${p.imageURL}" alt="صورة المنتج">` : ''}
+          ${p.videoURL ? `<video controls src="${p.videoURL}"></video>` : ''}
+        `;
+        productList.appendChild(div);
+      });
+    }
+  </script>
+</body>
+</html>
